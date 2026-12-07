@@ -20,7 +20,7 @@ app.set("view engine", "ejs");
 app.use(express.static("public")); // allow application to access style.css and script.js in public folder
 app.use(express.urlencoded({ extended: true })); // allow application to get data from a submitted form
 
-// HOME ROUTE
+// DASHBOARD ROUTE
 app.get("/", async (req, res) => {
     try {
         // Retrieve the current goal
@@ -90,20 +90,20 @@ app.get("/", async (req, res) => {
     }
 });
 
-// RESTART TRAINING PROGRESS
-app.post("/restart", async (req, res) => {
-    try {
-        // Delete all current goals
-        await SwimmingGoal.deleteMany({});
-
-        // Return to the dashboard
-        res.redirect("/");
-
-    } catch (error) {
-        console.log(error);
-        res.status(500).send("Could not restart training progress");
-    }
+// TRAINING ROUTE 
+app.get("/training", (req, res) => {
+    res.render("training", { title: "Training" });
 });
+
+// SWIMMING GOAL ROUTE
+app.get("/swimming-goal", (req, res) => {
+    res.render("swimming-goal", { title: "Swimming Goal" });
+});
+
+// 404 ROUTE
+app.use((req, res) => { //use act as a default route for all requests that don't match any of the above routes
+    res.status(404).render("404", { title: "404" });
+}); 
 
 // CONNECT TO MONGODB ATLAS
 const dbURI = process.env.MONGODB_URI;
@@ -114,6 +114,7 @@ mongoose.connect(dbURI)
 
         app.listen(port, () => {
             console.log(`Server running on port ${port}`);
+            console.log(`Access the application at http://localhost:${port}`);
         });
     })
     .catch((error) => console.log(error));
