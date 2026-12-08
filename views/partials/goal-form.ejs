@@ -1,0 +1,63 @@
+<% if (formMode === 'create') { %>
+
+    <!-- Create Goal Form -->
+    <form action="/swimming-goal" method="POST">
+
+        <div class="mb-3">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="startDate" name="startDate" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="endDate" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="endDate" name="endDate" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="targetDistance" class="form-label">Target Distance (in meters)</label>
+            <input type="number" class="form-control" id="targetDistance" name="targetDistance" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="targetFrequency" class="form-label">Frequency (times per week)</label>
+            <input type="number" class="form-control" id="targetFrequency" name="targetFrequency" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create Goal</button>
+
+    </form>
+
+<% } else if (formMode === 'edit') { %>
+
+    <!-- Edit Goal Form -->
+    <form action="/swimming-goal/<%= goal._id %>/edit" method="POST">
+
+        <div class="mb-3">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="startDate" name="startDate"
+                value="<%= goal.startDate.toISOString().split('T')[0] %>" readonly> <!-- Read-only start date -->
+        </div>
+
+        <div class="mb-3">
+            <label for="endDate" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="endDate" name="endDate"
+                value="<%= goal.endDate.toISOString().split('T')[0] %>" required> <!-- User is able to change end date-->
+        </div>
+
+        <div class="mb-3">
+            <label for="targetDistance" class="form-label">Target Distance (in meters)</label>
+            <input type="number" class="form-control" id="targetDistance" name="targetDistance"
+                value="<%= goal.targetDistance %>" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="targetFrequency" class="form-label">Frequency (times per week)</label>
+            <input type="number" class="form-control" id="targetFrequency" name="targetFrequency"
+                value="<%= goal.targetFrequency %>" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+
+    </form>
+
+<% } %>

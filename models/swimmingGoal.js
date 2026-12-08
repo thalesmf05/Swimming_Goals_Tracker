@@ -27,6 +27,11 @@ const swimmingGoalSchema = new mongoose.Schema({
             validator: Number.isInteger,
             message: '{VALUE} is not an integer value'
         }
+    }, 
+    status: {
+        type: Boolean,
+        required: true,
+        default: true // true means the goal is active, false means the goal is completed or archived
     }
 }, {
     timestamps: true // Automatically adds createdAt and updatedAt fields

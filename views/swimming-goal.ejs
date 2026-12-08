@@ -8,53 +8,71 @@
         <div class="container">
             <!-- Include the navigation bar partial -->
             <%- include('partials/nav') %>
-            
-            <!-- Display the swimming goal form or current goal based on whether a goal exists -->
+            <!-- Display the current goal or create goal form -->
             <% if (goal) { %>
-            <!-- Display current goal -->
+
+                  <!-- Display current goal -->
                 <div class="current-goal">
                     <h2>Your Swimming Goal</h2>
-                    <p>Your trainning cycle</p>
+                    <p>Your training cycle</p>
                     <p><%= goal.startDate.toDateString() %> - <%= goal.endDate.toDateString() %></p>
-                    
                     <hr>
 
                     <!-- Display goal details -->
                     <div class="row gap-3">
+
                         <!-- Target Distance -->
                         <div class="col-6">
                             <div class="wrap-distance">
-                                <!-- TODO: Add swimming Icon-->
+                                <!-- TODO: Add swimming icon -->
                                 <p><%= goal.targetDistance %> m</p>
                                 <p>Distance target</p>
 
-                                <p><%= goal.currentDistance %> m completed</p>
+                                <p><%= currentDistance %> m completed</p>
                                 <!-- TODO: Add progress bar -->
                             </div>
                         </div>
+
                         <!-- Frequency -->
                         <div class="col-6">
                             <div class="wrap-frequency">
-                                <p><%= goal.frequency %> times/week</p>
+                                <p><%= goal.targetFrequency %> times</p>
                                 <p>Frequency target</p>
-                                <p><%= goal.currentFrequency %> sections completed</p>
+
+                                <p><%= currentFrequency %> sessions this week</p>
                             </div>
                         </div>
+
                     </div>
                 </div>
+
+                <!-- Dropdown to edit goal -->
+                <details>
+                    <summary>Edit Goal</summary>
+                    <h2>Edit Your Swimming Goal</h2>
+
+                    <%- include('partials/goal-form', {
+                        formMode: 'edit',
+                        goal: goal
+                    }) %>
+
+                </details>
+
             <% } else { %>
-            <!-- Display create goal form -->
-             <div class="form-container">
-                <form>
-                    <h2>Create Your Swimming Goal</h2>
-                    <!-- TODO: Add form fields for creating a new swimming goal -->
-                    <button type="submit" class="btn btn-primary">Create Goal</button>
-                </form>
-             </div>
+
+                <!-- Display create goal form -->
+                <h2>Create Your Swimming Goal</h2>
+
+                <%- include('partials/goal-form', {
+                    formMode: 'create',
+                    goal: null
+                }) %>
+
             <% } %>
 
-        <!-- Include the footer partial -->
-        <%- include('partials/footer') %>
+            <!-- Include the footer partial -->
+            <%- include('partials/footer') %>
+
         </div>
     </body>
 </html>
