@@ -96,8 +96,41 @@ app.get("/training", (req, res) => {
 });
 
 // SWIMMING GOAL ROUTE
+
+//GET AND POST ROUTES FOR CREATING A NEW SWIMMING GOAL
+
+//Post - Create a new swimming goal
+app.post("/swimming-goal", (req, res) => {
+
+    const goal = new SwimmingGoal({ // Create a new instance of the SwimmingGoal model and get the data from the form submission
+        startDate: req.body.startDate,
+        endDate: req.body.endDate,
+        targetDistance: req.body.targetDistance,
+        targetFrequency: req.body.targetFrequency
+    });
+
+    goal.save() // Save the new goal to the database
+        .then((result) => res.redirect("/swimming-goal")) // Redirect to the swimming goal page after successful save
+        .catch((error) => { // Handle any errors that occur during the save operation
+            console.log(error);
+            res.status(500).send("Could not save swimming goal");
+        });
+});
+//Get - Retrive the data of the current swimming goal and display it on the swimming-goal page, if doesn't ex
 app.get("/swimming-goal", (req, res) => {
-    res.render("swimming-goal", { title: "Swimming Goal" });
+
+    SwimmingGoal.findOne({ status: true })
+        .then((goal) => { // If a goal is found returns the goal, if not returns null. This is used to determine if should display the form to create a new goal or the current goal details.
+            res.render("swimming-goal", {
+                title: "Swimming Goal",
+                goal: goal
+            });
+        })
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not load swimming goal");
+        });
+
 });
 
 // 404 ROUTE

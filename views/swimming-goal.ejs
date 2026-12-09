@@ -5,9 +5,12 @@
     <%- include('partials/head') %>
 
     <body>
+
+        <!-- Include the navigation bar partial -->
+        <%- include('partials/nav') %>
+
         <div class="container">
-            <!-- Include the navigation bar partial -->
-            <%- include('partials/nav') %>
+    
             <!-- Display the current goal or create goal form -->
             <% if (goal) { %>
 
@@ -26,9 +29,7 @@
                             <div class="wrap-distance">
                                 <!-- TODO: Add swimming icon -->
                                 <p><%= goal.targetDistance %> m</p>
-                                <p>Distance target</p>
-
-                                <p><%= currentDistance %> m completed</p>
+                             
                                 <!-- TODO: Add progress bar -->
                             </div>
                         </div>
@@ -37,9 +38,7 @@
                         <div class="col-6">
                             <div class="wrap-frequency">
                                 <p><%= goal.targetFrequency %> times</p>
-                                <p>Frequency target</p>
-
-                                <p><%= currentFrequency %> sessions this week</p>
+                                
                             </div>
                         </div>
 
@@ -69,10 +68,9 @@
                 }) %>
 
             <% } %>
-
-            <!-- Include the footer partial -->
-            <%- include('partials/footer') %>
-
         </div>
+
+        <!-- Include the footer partial -->
+        <%- include('partials/footer') %>
     </body>
 </html>
