@@ -1,5 +1,7 @@
-
 // app.js
+
+// TODO: Implement Delete routes for training sessions and swimming goals
+// TODO: Implement Edit rooute to archive a swimming goal
 
 // IMPORT MODULES
 require("dotenv").config();
@@ -89,17 +91,102 @@ app.get("/", async (req, res) => {
         res.status(500).send("Could not fetch dashboard data");
     }
 });
+// ######### TRAINING ROUTES #########
 
-// TRAINING ROUTE 
-app.get("/training", (req, res) => {
-    res.render("training", { title: "Training" });
+// ##### POST #####
+//Create a new training session
+app.post("/training", (req, res) => {
+    //Get the data from the form
+    const training = new Training({ // Create a new instance of the Training model and get the data from the form submission
+        sessionDate: req.body.sessionDate,
+        distance: req.body.distance,
+        durationMinutes: req.body.durationMinutes,
+        level: req.body.level,
+        goalId: req.body.goalId // Get the goalId from the form submission to associate the training session with a specific swimming goal
+    });
+    // Save the new training session to the database
+    training.save()
+        .then((result) => res.redirect("/training")) 
+        .catch((error) => { 
+            console.log(error);
+            res.status(500).send("Could not save training session");
+        });
 });
 
-// SWIMMING GOAL ROUTE
+//Edit a training session
+app.post("/training/:id/edit", (req, res) => {
+    Training.findByIdAndUpdate(req.params.id, { // Find the training session by ID and update it with the new data from the form submission
+        sessionDate: req.body.sessionDate,
+        distance: req.body.distance,
+        durationMinutes: req.body.durationMinutes,
+        level: req.body.level
+    }, 
+    { runValidators: true}) 
+        .then((result) => res.redirect("/training"))
+        .catch((error) => { 
+            console.log(error);
+            res.status(500).send("Could not update training session");
+        });
+});
+// ##### GET #####
 
-//GET AND POST ROUTES FOR CREATING A NEW SWIMMING GOAL
+//Retrive all the trainning sessions
+app.get("/training", (req, res) => {
+    Training.find()
+        .then((sessions) => { // If sessions are found returns the sessions, if not returns an empty array. This is used to determine if should display the form to create a new session or the current session details.
+            res.render("training", {
+                title: "Training Sessions",
+                sessions: sessions
+            });
+        })
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not load training sessions");
+        });  
+});
 
-//Post - Create a new swimming goal
+//Retrive the training session associated with a specific swimming goal
+app.get("/training/:goalId", (req, res) => {
+    Training.find({ goalId: req.params.goalId })
+        .then((sessions) => { // If sessions are found returns the sessions, if not returns an empty array. This is used to determine if should display the form to create a new session or the current session details.
+            res.render("training", {
+                title: "Training Sessions",
+                sessions: sessions
+            });
+        })
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not load training sessions");
+        });
+});
+
+//Retrive training sessions in a specific date range
+app.get("/training/:startDate/:endDate", (req, res) => {
+    const startDate = new Date(req.params.startDate);
+    const endDate = new Date(req.params.endDate);
+    
+    Training.find({
+        sessionDate: {
+            $gte: startDate, // has to be greater than or equal to the start date
+            $lte: endDate // has to be less than or equal to the end date
+        }
+    })
+    .then((sessions) => {
+        res.render("training", {
+            title: "Training Sessions",
+            sessions: sessions
+        });
+    })
+    .catch((error) => {
+        console.log(error);
+        res.status(500).send("Could not load training sessions");
+    });
+});
+
+// ######### SWIMMING GOAL ROUTES #########
+
+// ##### POST #####
+//Create a new swimming goal
 app.post("/swimming-goal", (req, res) => {
 
     const goal = new SwimmingGoal({ // Create a new instance of the SwimmingGoal model and get the data from the form submission
@@ -116,7 +203,24 @@ app.post("/swimming-goal", (req, res) => {
             res.status(500).send("Could not save swimming goal");
         });
 });
-//Get - Retrive the data of the current swimming goal and display it on the swimming-goal page, if doesn't ex
+//Edit the current swimming goal
+app.post("/swimming-goal/:id/edit" , (req, res) => {
+
+    SwimmingGoal.findByIdAndUpdate(req.params.id, { // Find the goal by ID and update it with the new data from the form submission
+        endDate: req.body.endDate,
+        targetDistance: req.body.targetDistance,
+        targetFrequency: req.body.targetFrequency
+    }, 
+    { runValidators: true}) // Run validators and return the updated document
+        .then((result) => res.redirect("/swimming-goal")) // Redirect to the swimming goal page after successful update
+        .catch((error) => { // Handle any errors that occur during the update operation
+            console.log(error);
+            res.status(500).send("Could not update swimming goal");
+        });
+});
+
+// ##### GET #####
+//Retrive the data of the current swimming goal and display it on the swimming-goal page, if doesn't exist display the form to create a new goal
 app.get("/swimming-goal", (req, res) => {
 
     SwimmingGoal.findOne({ status: true })
