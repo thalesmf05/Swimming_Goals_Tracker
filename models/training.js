@@ -27,6 +27,11 @@ const trainingSchema = new mongoose.Schema({
         type: String,
         required: true,
         enum: ['A0', 'A1', 'A2', 'A3'] // Restrict level to specific values
+    }, 
+    goal: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'SwimmingGoal',
+        default: null // Default to null if no goal is associated
     }
 }, {
     timestamps: true // Automatically adds createdAt and updatedAt fields

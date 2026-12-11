@@ -1,3 +1,4 @@
+// views/training.ejs
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,7 +10,54 @@
         <%- include('partials/nav') %>
 
         <div class="container mt-4">
-            <h1>Training</h1>
+            <!-- Page heading and add button-->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1>Training Sessions</h1>
+                    <p>A record of your training sessions</p>
+                </div>
+                <a href="/training-form" class="btn btn-primary" id="add-training-btn">Add Training</a>
+            </div> 
+            
+            <!-- Verify if there are any training sessions to display -->
+            <% if (sessions.length > 0) { %>
+                <!-- Run if there are training sessions -->
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Distance (m)</th>
+                                <th scope="col">Duration (min)</th>
+                                <th scope="col">Level</th>
+                                <th scope="col">Goal</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loop through each training session and display its details in the table -->
+                            <% sessions.forEach(session => { %>
+                                <tr>
+                                    <td><%= session.sessionDate.toDateString() %></td>
+                                    <td><%= session.distance %></td>
+                                    <td><%= session.durationMinutes %></td>
+                                    <td><%= session.level %></td>
+                                    <td><%= session.goal ? session.goal.name : 'No Goal' %></td> <!-- Display the goal name or 'No Goal' if no goal is set -->
+                                    <td>
+                                        <!-- Edit and Delete buttons for each training session -->
+                                        <a href="/training/<%= session._id %>/edit" class="btn btn-sm btn-warning">Edit</a>
+                                        //TODO: Implement delete route for training sessions
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>  
+                </div>
+            <% } else { %>
+                <!-- If there are no training sessions -->
+                <p>No training sessions recorded yet. Click "Add Training" to create your first session.</p>
+            <% } %>
+            
         </div>
 
         <!-- Include the footer partial -->

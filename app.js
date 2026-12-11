@@ -87,11 +87,18 @@ app.get("/", async (req, res) => {
         res.status(500).send("Could not fetch dashboard data");
     }
 });
-// ######### TRAINING ROUTES #########
+
+
+// ########################################### TRAINING ROUTES ###########################################
+
+//Page route for training sessions
+app.get("/training", (req, res) => {
+    res.render("training", { title: "Training Sessions" });
+});
 
 // ##### POST #####
 //Create a new training session
-app.post("/training", (req, res) => {
+app.post("/training/add", (req, res) => {
     //Get the data from the form
     const training = new Training({ // Create a new instance of the Training model and get the data from the form submission
         sessionDate: req.body.sessionDate,
@@ -124,11 +131,13 @@ app.post("/training/:id/edit", (req, res) => {
             res.status(500).send("Could not update training session");
         });
 });
-// ##### GET #####
 
+// ##### GET #####
 //Retrive all the trainning sessions
 app.get("/training", (req, res) => {
     Training.find()
+        .populate('goal') // Populate the goal field with the associated SwimmingGoal document
+        .sort({ sessionDate: -1 }) // Sort the sessions by sessionDate in descending order
         .then((sessions) => { // If sessions are found returns the sessions, if not returns an empty array. This is used to determine if should display the form to create a new session or the current session details.
             res.render("training", {
                 title: "Training Sessions",
@@ -140,7 +149,6 @@ app.get("/training", (req, res) => {
             res.status(500).send("Could not load training sessions");
         });  
 });
-
 //Retrive the training session associated with a specific swimming goal
 app.get("/training/:goalId", (req, res) => {
     Training.find({ goalId: req.params.goalId })
@@ -155,7 +163,6 @@ app.get("/training/:goalId", (req, res) => {
             res.status(500).send("Could not load training sessions");
         });
 });
-
 //Retrive training sessions in a specific date range
 app.get("/training/:startDate/:endDate", (req, res) => {
     const startDate = new Date(req.params.startDate);
@@ -178,7 +185,6 @@ app.get("/training/:startDate/:endDate", (req, res) => {
         res.status(500).send("Could not load training sessions");
     });
 });
-
 // ##### DELETE #####
 //Delete a training session
 app.delete("/training/:id", (req, res) => {
@@ -190,6 +196,19 @@ app.delete("/training/:id", (req, res) => {
         });
 });
 
+//####### TRAINING SESSION FORM ROUTES########
+// Add a new training session form
+app.get("/training-form", (req, res) => {
+    res.render("training-form", {
+        title: "Add Training Session", 
+        formMode: "add", // Pass the formMode variable to the view to indicate that this is an add form
+        training: null, // Pass null for the training variable since this is an add form
+        goals: goals // Pass the goals variable to the view to populate the goal selection dropdown
+    });
+});
+// Edit an existing training session form
+app.get("/training/:id/edit", (req, res) => {
+    Training.findById(req.params.id)
 // ######### SWIMMING GOAL ROUTES #########
 
 // ##### POST #####
