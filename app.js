@@ -1,8 +1,4 @@
 // app.js
-
-// TODO: Implement Delete routes for training sessions and swimming goals
-// TODO: Implement Edit rooute to archive a swimming goal
-
 // IMPORT MODULES
 require("dotenv").config();
 
@@ -183,6 +179,17 @@ app.get("/training/:startDate/:endDate", (req, res) => {
     });
 });
 
+// ##### DELETE #####
+//Delete a training session
+app.delete("/training/:id", (req, res) => {
+    Training.findByIdAndDelete(req.params.id)
+        .then((result) => res.redirect("/training"))
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not delete training session");
+        });
+});
+
 // ######### SWIMMING GOAL ROUTES #########
 
 // ##### POST #####
@@ -235,6 +242,30 @@ app.get("/swimming-goal", (req, res) => {
             res.status(500).send("Could not load swimming goal");
         });
 
+});
+
+// ##### DELETE #####
+//Delete the current swimming goal
+app.delete("/swimming-goal/:id", (req, res) => {
+    SwimmingGoal.findByIdAndDelete(req.params.id)
+        .then((result) => res.redirect("/swimming-goal"))
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not delete swimming goal");
+        });
+});
+
+// ##### ARCHIVE #####
+//Archive the current swimming goal
+app.post("/swimming-goal/:id/archive", (req, res) => {
+    SwimmingGoal.findByIdAndUpdate(req.params.id,
+        { status: false }, // Set the status to false to archive the goal
+        { runValidators: true })
+        .then((result) => res.redirect("/swimming-goal"))
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not archive swimming goal");
+        });
 });
 
 // 404 ROUTE
