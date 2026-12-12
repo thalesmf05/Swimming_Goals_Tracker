@@ -1,18 +1,150 @@
+
 <!DOCTYPE html>
 <html lang="en">
-    <!-- This is the main index page for the SwimTrack application -->
 
     <!-- Include the head partial -->
     <%- include('partials/head') %>
 
     <body>
+
         <!-- Include the navigation bar partial -->
         <%- include('partials/nav') %>
 
         <div class="container mt-4">
-            <h1>Welcome to SwimTrack</h1>
-            <p>Track your swimming progress and set goals!</p>
+
+            <!-- Dashboard heading -->
+            <h1>Welcome to the Swimming Tracker</h1>
+            <p class="text-muted">Your swimming progress cycles</p>
+
+            <% if (goal) { %>
+
+                <!-- Display current swimming goal -->
+                <%- include('partials/current-goal', {
+                    goal: goal,
+                    totalDistance: totalDistance,
+                    remainingDistance: remainingDistance,
+                    completionPercentage: completionPercentage,
+                    showActionButtons: false
+                }) %>
+
+                <!-- Training statistics -->
+                <div class="row mb-4">
+
+                    <!-- Total distance -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">TOTAL DISTANCE</p>
+                                <h3><%= totalDistance.toLocaleString() %> m</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Training sessions -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">TRAINING SESSIONS</p>
+                                <h3><%= totalSessions %></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Average distance -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <p class="text-muted mb-1">AVERAGE DISTANCE</p>
+                                <h3><%= averageDistance.toLocaleString() %> m</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Swimming distance by training level -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+
+                        <h3 class="mb-4">Distance by Training Level</h3>
+
+                        <!-- Chart -->
+                        <div style="height: 300px;">
+                            <canvas id="distanceChart"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+
+            <% } else { %>
+
+                <!-- Display message when there is no active goal -->
+                <div class="card mb-4">
+                    <div class="card-body p-4 text-center">
+
+                        <h2>No Active Swimming Goal</h2>
+
+                        <p class="text-muted">
+                            Create a swimming goal to start tracking your progress.
+                        </p>
+
+                        <a href="/swimming-goal-form" class="btn btn-primary">
+                            Add Swimming Goal
+                        </a>
+
+                    </div>
+                </div>
+
+            <% } %>
+
         </div>
+
+        <!-- Chart.js -->
+        <script src="/vendor/chart.js/chart.umd.min.js"></script>
+
+        <!-- Create distance chart -->
+        <!-- Reference: AI was used to understand Week 13 example and implement the chart -->
+        <% if (goal) { %>
+            <script>
+
+                const chart = document.getElementById('distanceChart');
+
+                new Chart(chart, {
+                    type: 'bar',
+
+                    data: {
+                        labels: ['A0', 'A1', 'A2', 'A3'],
+
+                        datasets: [{
+                            label: 'Distance (m)',
+                            data: [
+                                <%= a0Distance %>,
+                                <%= a1Distance %>,
+                                <%= a2Distance %>,
+                                <%= a3Distance %>
+                            ],
+                            backgroundColor: '#0d6efd'
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Distance (metres)'
+                                }
+                            }
+                        }
+                    }
+                });
+
+            </script>
+        <% } %>
 
         <!-- Include the footer partial -->
         <%- include('partials/footer') %>

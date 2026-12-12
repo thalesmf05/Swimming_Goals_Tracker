@@ -17,23 +17,21 @@ app.set("view engine", "ejs");
 // MIDDLEWARE
 app.use(express.static("public")); // allow application to access style.css and script.js in public folder
 app.use(express.urlencoded({ extended: true })); // allow application to get data from a submitted form
+app.use("/vendor/chart.js", express.static("node_modules/chart.js/dist")); // allow application to access chart.js library in node_modules folder
 
 // DASHBOARD ROUTE
+
 app.get("/", async (req, res) => {
     try {
-        // Retrieve the current goal
-        const goal = await SwimmingGoal.findOne().sort({ createdAt: -1 });
+        // Retrieve the active swimming goal
+        const goal = await SwimmingGoal.findOne({ status: true });
 
         let sessions = [];
 
-        // Only retrieve sessions if a goal exists
+        // Retrieve training sessions linked to the active goal
         if (goal) {
-            sessions = await Training.find({
-                sessionDate: {
-                    $gte: goal.startDate, // has to be greater than or equal to the start date of the goal
-                    $lte: goal.endDate // has to be less than or equal to the end date of the goal
-                }
-            }).sort({ sessionDate: 1 });
+            sessions = await Training.find({ goal: goal._id })
+                .sort({ sessionDate: 1 });
         }
 
         // Calculate total distance
@@ -44,42 +42,50 @@ app.get("/", async (req, res) => {
         // Calculate total training sessions
         const totalSessions = sessions.length;
 
-        // Calculate remaining distance
-        const targetDistance = goal ? goal.targetDistance : 0;
-
-        const remainingDistance = Math.max(
-            targetDistance - totalDistance,
-            0
-        );
-
-        // Calculate goal completion percentage
-        const completionPercentage = targetDistance > 0
-            ? Number(Math.min((totalDistance / targetDistance) * 100, 100).toFixed(2))
+        // Calculate average distance
+        const averageDistance = totalSessions > 0
+            ? Math.round(totalDistance / totalSessions)
             : 0;
 
-        // Count sessions by training level
-        const levelCounts = {
-            A0: 0,
-            A1: 0,
-            A2: 0,
-            A3: 0
-        };
+        // Calculate remaining distance
+        const remainingDistance = goal
+            ? Math.max(goal.targetDistance - totalDistance, 0)
+            : 0;
 
-        sessions.forEach((session) => {
-            levelCounts[session.level]++;
-        });
+        // Calculate goal completion percentage
+        const completionPercentage = goal && goal.targetDistance > 0
+            ? Math.min((totalDistance / goal.targetDistance) * 100, 100)
+            : 0;
 
-        // Render dashboard
+        // Calculate distance by training level
+        const a0Distance = sessions
+            .filter(session => session.level === "A0") //select only the sessions A0
+            .reduce((total, session) => total + session.distance, 0); //sum the distance of all sessions 
+
+        const a1Distance = sessions
+            .filter(session => session.level === "A1")
+            .reduce((total, session) => total + session.distance, 0);
+
+        const a2Distance = sessions
+            .filter(session => session.level === "A2")
+            .reduce((total, session) => total + session.distance, 0);
+
+        const a3Distance = sessions
+            .filter(session => session.level === "A3")
+            .reduce((total, session) => total + session.distance, 0);
+
         res.render("index", {
             title: "Dashboard",
             goal,
-            sessions,
             totalDistance,
             totalSessions,
-            targetDistance,
+            averageDistance,
             remainingDistance,
             completionPercentage,
-            levelCounts
+            a0Distance,
+            a1Distance,
+            a2Distance,
+            a3Distance
         });
 
     } catch (error) {
@@ -87,7 +93,6 @@ app.get("/", async (req, res) => {
         res.status(500).send("Could not fetch dashboard data");
     }
 });
-
 
 // ########################################### TRAINING ROUTES ###########################################
 
