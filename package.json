@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "start": "node app.js"
+  },
   "dependencies": {
     "chart.js": "^4.6.3",
     "dotenv": "^18.0.10",

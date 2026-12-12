@@ -10,7 +10,7 @@ const Training = require("./models/training");
 
 // CONFIGURE EXPRESS AND EJS
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000; // Use the PORT environment variable if available, otherwise default to 3000
 
 app.set("view engine", "ejs");
 
@@ -405,7 +405,7 @@ mongoose.connect(dbURI)
     .then(() => {
         console.log("Connected to MongoDB");
 
-        app.listen(port, () => {
+        app.listen(port, "0.0.0.0", () => {
             console.log(`Server running on port ${port}`);
             console.log(`Access the application at http://localhost:${port}`);
         });
