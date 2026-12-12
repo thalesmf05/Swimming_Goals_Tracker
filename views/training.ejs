@@ -45,8 +45,10 @@
                                     <td><%= session.goal ? session.goal.name : 'No Goal' %></td> <!-- Display the goal name or 'No Goal' if no goal is set -->
                                     <td>
                                         <!-- Edit and Delete buttons for each training session -->
-                                        <a href="/training/<%= session._id %>/edit" class="btn btn-sm btn-warning">Edit</a>
-                                        //TODO: Implement delete route for training sessions
+                                        <a href="/training-form/<%= session._id %>/edit" class="btn btn-sm btn-warning">Edit</a>
+                                        <form action="/training/<%= session._id %>/delete" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
                                     </td>
                                 </tr>
                             <% }) %>

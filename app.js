@@ -91,21 +91,16 @@ app.get("/", async (req, res) => {
 
 // ########################################### TRAINING ROUTES ###########################################
 
-//Page route for training sessions
-app.get("/training", (req, res) => {
-    res.render("training", { title: "Training Sessions" });
-});
-
 // ##### POST #####
 //Create a new training session
-app.post("/training/add", (req, res) => {
+app.post("/training-form", (req, res) => {
     //Get the data from the form
     const training = new Training({ // Create a new instance of the Training model and get the data from the form submission
         sessionDate: req.body.sessionDate,
         distance: req.body.distance,
         durationMinutes: req.body.durationMinutes,
         level: req.body.level,
-        goalId: req.body.goalId // Get the goalId from the form submission to associate the training session with a specific swimming goal
+        goal: req.body.goalId || null // Get the goal from the form submission to associate the training session with a specific swimming goal, or set it to null if no goal is selected
     });
     // Save the new training session to the database
     training.save()
@@ -150,8 +145,8 @@ app.get("/training", (req, res) => {
         });  
 });
 //Retrive the training session associated with a specific swimming goal
-app.get("/training/:goalId", (req, res) => {
-    Training.find({ goalId: req.params.goalId })
+app.get("/training/:goal", (req, res) => {
+    Training.find({ goal: req.params.goal })
         .then((sessions) => { // If sessions are found returns the sessions, if not returns an empty array. This is used to determine if should display the form to create a new session or the current session details.
             res.render("training", {
                 title: "Training Sessions",
@@ -187,7 +182,7 @@ app.get("/training/:startDate/:endDate", (req, res) => {
 });
 // ##### DELETE #####
 //Delete a training session
-app.delete("/training/:id", (req, res) => {
+app.delete("/training/:id/delete", (req, res) => {
     Training.findByIdAndDelete(req.params.id)
         .then((result) => res.redirect("/training"))
         .catch((error) => {
@@ -199,16 +194,51 @@ app.delete("/training/:id", (req, res) => {
 //####### TRAINING SESSION FORM ROUTES########
 // Add a new training session form
 app.get("/training-form", (req, res) => {
-    res.render("training-form", {
-        title: "Add Training Session", 
-        formMode: "add", // Pass the formMode variable to the view to indicate that this is an add form
-        training: null, // Pass null for the training variable since this is an add form
-        goals: goals // Pass the goals variable to the view to populate the goal selection dropdown
-    });
+
+    SwimmingGoal.find({ status: true }) // Retrieve all active swimming goals to populate the goal selection dropdown in the form
+        .then((goals) => {
+            res.render("training-form", {
+                title: "Add Training Session", 
+                formMode: "create", // Pass the formMode variable to the view to indicate that this is an add form
+                session: null, // Pass null for the training variable since this is an add form
+                goals: goals // Pass the goals variable to the view to populate the goal selection dropdown
+            });
+        })
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not load the training form");
+        });
 });
 // Edit an existing training session form
-app.get("/training/:id/edit", (req, res) => {
+app.get("/training-form/:id/edit", (req, res) => {
     Training.findById(req.params.id)
+        .populate('goal')
+        .then((session) => {
+            if (!session) { //check if session exists, if not return 404 error
+                return res.status(404).send("Training session not found");
+            }
+            // Retrieve active swimming goals
+            SwimmingGoal.find({ status: true })
+                .then((goals) => {
+                    res.render("training-form", {
+                        title: "Edit Training Session",
+                        formMode: "edit",
+                        session: session,
+                        goals: goals
+                    });
+                })
+                .catch((error) => { // Handle any errors that occur during the retrieval of swimming goals
+                    console.log(error);
+                    res.status(500).send("Could not load the swimming goals");
+                });
+
+        })
+        .catch((error) => { // Handle any errors that occur during the retrieval of the training session
+            console.log(error);
+            res.status(500).send("Could not load the training form");
+        });
+
+});
 // ######### SWIMMING GOAL ROUTES #########
 
 // ##### POST #####
@@ -305,4 +335,3 @@ mongoose.connect(dbURI)
         });
     })
     .catch((error) => console.log(error));
-

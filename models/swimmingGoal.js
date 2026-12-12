@@ -1,7 +1,14 @@
 const mongoose = require('mongoose');
 
 const swimmingGoalSchema = new mongoose.Schema({
-    // The start date of the current training cycle
+    name: {
+        type: String,
+        required: true
+    },
+    description: {
+        type: String,
+        required: true
+    },
     startDate: {
         type: Date,
         required: true
@@ -23,7 +30,7 @@ const swimmingGoalSchema = new mongoose.Schema({
         type: Number,
         required: true,
         min: 1,
-        validate: { // Make sure the targetDistance is an integer
+        validate: { 
             validator: Number.isInteger,
             message: '{VALUE} is not an integer value'
         }

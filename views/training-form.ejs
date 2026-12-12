@@ -1,3 +1,5 @@
+<!-- TODO: Get the current date for the form and dont allow user to select a date in the future, past allowed-->
+ <!-- TODO: Fix delete session current issue 404-->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -10,7 +12,136 @@
         <%- include('partials/nav') %>
 
         <div class="container mt-4">
-            <h1>Training Session Form</h1>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+
+                    <div class="card">
+                        <div class="card-body"> <!-- Gives the code the form format with round corners and spaces-->
+                            <% if (formMode === 'edit') { %>
+                                <!-- Form to edit an existing training session -->
+                                 <div>
+                                    <h1>Edit Training Session</h1>
+                                    <p>Update your swimming activity and connect it to a swimming goal</p>
+
+                                    <form action="/training/<%= session._id %>/edit" method="POST">
+                                        <!-- Date-->
+                                        <div class="mb-3">
+                                            <label for="sessionDate" class="form-label">Date</label>
+                                            <input type="date" class="form-control" id="sessionDate" name="sessionDate"
+                                                value="<%= session.sessionDate.toISOString().split('T')[0] %>" required>
+                                        </div>
+
+                                        <!-- Swimming Level-->
+                                        <div class="mb-3">
+                                            <label for="level" class="form-label">Swimming Level</label>
+                                            <select class="form-select" id="level" name="level" required>
+                                                <!-- EJS check which option was already selected, and display it with the same option selected-->
+                                                <option value="A0" <%= session.level === 'A0' ? 'selected' : '' %>>A0</option> 
+                                                <option value="A1" <%= session.level === 'A1' ? 'selected' : '' %>>A1</option>
+                                                <option value="A2" <%= session.level === 'A2' ? 'selected' : '' %>>A2</option>
+                                                <option value="A3" <%= session.level === 'A3' ? 'selected' : '' %>>A3</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Distance -->
+                                        <div class="mb-3">
+                                            <label for="distance" class="form-label">Distance (meters)</label>
+                                            <input type="number" class="form-control" id="distance" name="distance" value="<%= session.distance %>" required>
+                                        </div>
+
+                                        <!-- Duration -->
+                                        <div class="mb-3">
+                                            <label for="durationMinutes" class="form-label">Duration (minutes)</label>
+                                            <input type="number" class="form-control" id="durationMinutes" name="durationMinutes" value="<%= session.durationMinutes %>" required>
+                                        </div>
+
+                                        <!-- Goal -->
+                                        <div class="mb-3">
+                                            <label for="goal" class="form-label">Goal</label>
+                                            <select class="form-select" id="goal" name="goal">
+                                                <!-- Default option for no goal selected -->
+                                                <option value="">No Goal</option>
+                                                <!-- Loop through the goals and create an option for each goal -->
+                                                <% goals.forEach(goal => { %>
+                                                    <!-- EJS sets the value of the option as the goal's ID and check if it was the current selected goal to display as selected -->
+                                                    <option value="<%= goal._id %>" <%= session.goal && session.goal._id.toString() === goal._id.toString() ? 'selected' : '' %>>
+                                                        <%= goal.name %>
+                                                    </option>
+                                                <% }); %>
+                                            </select>
+                                        </div>
+
+                                        <a href="/training" class="btn btn-secondary">Cancel</a> <!-- Cancel button to go back to the training sessions page -->
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </form>
+                                 </div>
+
+                            <% } else if (formMode === 'create') { %>
+                                <!-- Form to create a new training session -->
+                                <div>
+                                    <h1>Create Training Session</h1>
+                                    <p>Record your swimming activity and connect it to a swimming goal</p>
+                                </div>
+
+                                <form action="/training-form" method="POST">
+                                    <!-- Date-->
+                                    <div class="mb-3">
+                                        <label for="sessionDate" class="form-label">Date</label>
+                                        <input type="date" class="form-control" id="sessionDate" name="sessionDate" required>
+                                    </div>
+
+                                    <!-- Swimming Level-->
+                                    <div class="mb-3">
+                                        <label for="level" class="form-label">Swimming Level</label>
+                                        <select class="form-select" id="level" name="level" required>
+                                            <!-- EJS check which option was already selected, and display it with the same option selected-->
+                                            <option value="A0">A0</option> 
+                                            <option value="A1">A1</option>
+                                            <option value="A2">A2</option>
+                                            <option value="A3">A3</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Distance -->
+                                    <div class="mb-3">
+                                        <label for="distance" class="form-label">Distance (meters)</label>
+                                        <input type="number" class="form-control" id="distance" name="distance" required>
+                                    </div>
+
+                                    <!-- Duration -->
+                                    <div class="mb-3">
+                                        <label for="durationMinutes" class="form-label">Duration (minutes)</label>
+                                        <input type="number" class="form-control" id="durationMinutes" name="durationMinutes" required>
+                                    </div>
+
+                                    <!-- Goal -->
+                                    <div class="mb-3">
+                                        <label for="goal" class="form-label">Goal</label>
+                                        <select class="form-select" id="goal" name="goal">
+                                            <!-- Default option for no goal selected -->
+                                            <option value="">No Goal</option>
+                                            <!-- Loop through the goals and create an option for each goal -->
+                                            <% goals.forEach(goal => { %>
+                                                <!-- EJS sets the value of the option as the goal's ID and check if it was the current selected goal to display as selected -->
+                                                <option value="<%= goal._id %>">
+                                                    <%= goal.name %> | <%= goal.distance %> m
+                                                </option>
+                                            <% }); %>
+                                        </select>
+                                    </div>
+
+                                    <a href="/training" class="btn btn-secondary">Cancel</a> <!-- Cancel button to go back to the training sessions page -->
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </form>
+
+                            <% } %>
+
+
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Include the footer partial -->
