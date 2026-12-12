@@ -1,4 +1,3 @@
-// views/training.ejs
 <!DOCTYPE html>
 <html lang="en">
 
@@ -46,7 +45,7 @@
                                     <td>
                                         <!-- Edit and Delete buttons for each training session -->
                                         <a href="/training-form/<%= session._id %>/edit" class="btn btn-sm btn-warning">Edit</a>
-                                        <form action="/training/<%= session._id %>/delete" method="POST" style="display:inline;">
+                                        <form action="/training/<%= session._id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this training session? This action cannot be undone.');">
                                             <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                                         </form>
                                     </td>

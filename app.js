@@ -54,7 +54,7 @@ app.get("/", async (req, res) => {
 
         // Calculate goal completion percentage
         const completionPercentage = targetDistance > 0
-            ? Math.min((totalDistance / targetDistance) * 100, 100)
+            ? Number(Math.min((totalDistance / targetDistance) * 100, 100).toFixed(2))
             : 0;
 
         // Count sessions by training level
@@ -100,7 +100,7 @@ app.post("/training-form", (req, res) => {
         distance: req.body.distance,
         durationMinutes: req.body.durationMinutes,
         level: req.body.level,
-        goal: req.body.goalId || null // Get the goal from the form submission to associate the training session with a specific swimming goal, or set it to null if no goal is selected
+        goal: req.body.goal || null // Get the goal from the form submission to associate the training session with a specific swimming goal, or set it to null if no goal is selected
     });
     // Save the new training session to the database
     training.save()
@@ -117,7 +117,8 @@ app.post("/training/:id/edit", (req, res) => {
         sessionDate: req.body.sessionDate,
         distance: req.body.distance,
         durationMinutes: req.body.durationMinutes,
-        level: req.body.level
+        level: req.body.level,
+        goal: req.body.goal || null // Get the goal from the form submission to associate the training session with a specific swimming goal, or set it to null if no goal is selected
     }, 
     { runValidators: true}) 
         .then((result) => res.redirect("/training"))
@@ -182,7 +183,7 @@ app.get("/training/:startDate/:endDate", (req, res) => {
 });
 // ##### DELETE #####
 //Delete a training session
-app.delete("/training/:id/delete", (req, res) => {
+app.post("/training/:id/delete", (req, res) => {
     Training.findByIdAndDelete(req.params.id)
         .then((result) => res.redirect("/training"))
         .catch((error) => {
@@ -239,13 +240,15 @@ app.get("/training-form/:id/edit", (req, res) => {
         });
 
 });
-// ######### SWIMMING GOAL ROUTES #########
+// ################################# SWIMMING GOAL ROUTES ######################################
 
 // ##### POST #####
 //Create a new swimming goal
-app.post("/swimming-goal", (req, res) => {
+app.post("/swimming-goal-form", (req, res) => {
 
     const goal = new SwimmingGoal({ // Create a new instance of the SwimmingGoal model and get the data from the form submission
+        name: req.body.name,
+        description: req.body.description,
         startDate: req.body.startDate,
         endDate: req.body.endDate,
         targetDistance: req.body.targetDistance,
@@ -260,9 +263,11 @@ app.post("/swimming-goal", (req, res) => {
         });
 });
 //Edit the current swimming goal
-app.post("/swimming-goal/:id/edit" , (req, res) => {
+app.post("/swimming-goal-form/:id/edit" , (req, res) => {
 
     SwimmingGoal.findByIdAndUpdate(req.params.id, { // Find the goal by ID and update it with the new data from the form submission
+        name: req.body.name,
+        description: req.body.description,
         endDate: req.body.endDate,
         targetDistance: req.body.targetDistance,
         targetFrequency: req.body.targetFrequency
@@ -272,35 +277,6 @@ app.post("/swimming-goal/:id/edit" , (req, res) => {
         .catch((error) => { // Handle any errors that occur during the update operation
             console.log(error);
             res.status(500).send("Could not update swimming goal");
-        });
-});
-
-// ##### GET #####
-//Retrive the data of the current swimming goal and display it on the swimming-goal page, if doesn't exist display the form to create a new goal
-app.get("/swimming-goal", (req, res) => {
-
-    SwimmingGoal.findOne({ status: true })
-        .then((goal) => { // If a goal is found returns the goal, if not returns null. This is used to determine if should display the form to create a new goal or the current goal details.
-            res.render("swimming-goal", {
-                title: "Swimming Goal",
-                goal: goal
-            });
-        })
-        .catch((error) => {
-            console.log(error);
-            res.status(500).send("Could not load swimming goal");
-        });
-
-});
-
-// ##### DELETE #####
-//Delete the current swimming goal
-app.delete("/swimming-goal/:id", (req, res) => {
-    SwimmingGoal.findByIdAndDelete(req.params.id)
-        .then((result) => res.redirect("/swimming-goal"))
-        .catch((error) => {
-            console.log(error);
-            res.status(500).send("Could not delete swimming goal");
         });
 });
 
@@ -316,6 +292,101 @@ app.post("/swimming-goal/:id/archive", (req, res) => {
             res.status(500).send("Could not archive swimming goal");
         });
 });
+
+//Delete all archived swimming goals
+app.post("/swimming-goal/clear-archived", (req, res) => {
+    SwimmingGoal.deleteMany({ status: false }) // Delete all goals with status set to false (archived)
+        .then((result) => res.redirect("/swimming-goal"))
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not clear archived swimming goals");
+        });
+});
+
+// ##### GET #####
+//Retrive the data of the current swimming goal and display it on the swimming-goal page, if doesn't exist display the form to create a new goal
+// Retrieve the current swimming goal
+app.get("/swimming-goal", (req, res) => {
+
+    SwimmingGoal.findOne({ status: true })
+        .then((goal) => {
+
+            if (goal) {
+                Training.find({ goal: goal._id })
+                    .then((sessions) => {
+
+                        // Calculate total distance
+                        const totalDistance = sessions.reduce((total, session) => {
+                            return total + session.distance;
+                        }, 0);
+
+                        // Calculate remaining distance
+                        const remainingDistance = Math.max(
+                            goal.targetDistance - totalDistance, 0
+                        );
+
+                        // Calculate progress percentage
+                        const completionPercentage = Math.min(
+                            (totalDistance / goal.targetDistance) * 100, 100
+                        );
+
+                        SwimmingGoal.find({ status: false }) // Retrieve archived swimming goals to display them on the swimming-goal page
+                            .then((archivedGoals) => {
+                                res.render("swimming-goal", {
+                                    title: "Swimming Goal",
+                                    goal,
+                                    totalDistance,
+                                    remainingDistance,
+                                    completionPercentage,
+                                    archivedGoals
+                                });
+                            });
+                    });
+            } else {
+                SwimmingGoal.find({ status: false }) // Retrieve archived swimming goals to display them on the swimming-goal page
+                    .then((archivedGoals) => {
+                        res.render("swimming-goal", {
+                            title: "Swimming Goal",
+                            goal: null,
+                            archivedGoals
+                        });
+                    });
+            }
+        })
+        .catch((error) => {
+            console.log(error);
+            res.status(500).send("Could not load swimming goal");
+        });
+});
+
+//Get the form to edit the current swimming goal
+app.get("/swimming-goal-form/:id/edit", (req, res) => {
+    SwimmingGoal.findById(req.params.id)
+        .then((goal) => {
+            if (!goal) { //check if goal exists, if not return 404 error
+                return res.status(404).send("Swimming goal not found");
+            }
+            res.render("swimming-goal-form", {
+                title: "Edit Swimming Goal",
+                formMode: "edit",
+                goal: goal
+            });
+        })
+        .catch((error) => { // Handle any errors that occur during the retrieval of the swimming goal
+            console.log(error);
+            res.status(500).send("Could not load the swimming goal form");
+        });
+});
+
+//Get tge form to create a new swimming goal
+app.get("/swimming-goal-form", (req, res) => {
+    res.render("swimming-goal-form", {
+        title: "Create Swimming Goal",
+        formMode: "create",
+        goal: null
+    });
+});
+
 
 // 404 ROUTE
 app.use((req, res) => { //use act as a default route for all requests that don't match any of the above routes

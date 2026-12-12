@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <!-- Include the head partial -->
+    <%- include('partials/head') %>
+
+    <body>
+
+        <!-- Include the navigation bar partial -->
+        <%- include('partials/nav') %>
+
+        <div class="container mt-4">
+            <!-- Check if the form is for creating or editing a goal -->
+            <% if (formMode === 'create') { %>
+
+                <h1>Add Swimming Goal</h1>
+                <p>Create a new swimming training cycle</p>
+
+                <!-- Create Goal Form -->
+                <form action="/swimming-goal-form" method="POST">
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Goal Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Goal Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="mb-3">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate" required>
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="mb-3">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate" required>
+                    </div>
+
+                    <!-- Target Distance -->
+                    <div class="mb-3">
+                        <label for="targetDistance" class="form-label">Target Distance (in meters)</label>
+                        <input type="number" class="form-control" id="targetDistance" name="targetDistance" required>
+                    </div>
+
+                    <!-- Frequency -->
+                    <div class="mb-3">
+                        <label for="targetFrequency" class="form-label">Frequency (times per week)</label>
+                        <input type="number" class="form-control" id="targetFrequency" name="targetFrequency" required>
+                    </div>
+
+                    <!-- Form buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/swimming-goal" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Add Goal</button>
+                    </div>
+
+                </form>
+
+            <% } else if (formMode === 'edit') { %>
+            
+                <h1>Edit Swimming Goal</h1>
+                <p>Update your swimming training cycle</p>
+
+                <!-- Edit Goal Form -->
+                <form action="/swimming-goal-form/<%= goal._id %>/edit" method="POST">
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Goal Name</label>
+                        <input type="text" class="form-control" id="name" name="name"
+                            value="<%= goal.name %>" required>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Goal Description</label>
+                        <textarea class="form-control" id="description" name="description"
+                            rows="3" required><%= goal.description %></textarea>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="mb-3">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate"
+                            value="<%= goal.startDate.toISOString().split('T')[0] %>" readonly>
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="mb-3">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate"
+                            value="<%= goal.endDate.toISOString().split('T')[0] %>" required>
+                    </div>
+
+                    <!-- Target Distance -->
+                    <div class="mb-3">
+                        <label for="targetDistance" class="form-label">Target Distance (in meters)</label>
+                        <input type="number" class="form-control" id="targetDistance" name="targetDistance"
+                            value="<%= goal.targetDistance %>" required>
+                    </div>
+
+                    <!-- Frequency -->
+                    <div class="mb-3">
+                        <label for="targetFrequency" class="form-label">Frequency (times per week)</label>
+                        <input type="number" class="form-control" id="targetFrequency" name="targetFrequency"
+                            value="<%= goal.targetFrequency %>" required>
+                    </div>
+
+                    <!-- Form buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/swimming-goal" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+
+                    
+
+                </form>
+
+            <% } %>
+
+        </div>
+
+        <!-- Include the footer partial -->
+        <%- include('partials/footer') %>
+
+    </body>
+</html>

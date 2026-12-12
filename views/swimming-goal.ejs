@@ -10,62 +10,199 @@
         <%- include('partials/nav') %>
 
         <div class="container">
-    
+            <!-- Heading -->
+            <div class="current-goal">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1>Swimming Goal</h1>
+                        <p>Manage your swimming cycles</p>
+                    </div>
+                    <a href="/swimming-goal-form" class="btn btn-primary" id="add-training-btn">Add Goal</a>
+                </div>
+            </div>
+
             <!-- Display the current goal or create goal form -->
-            <% if (goal) { %>
+            <!-- check if there are any goal and if goal is active, if not check for archived goals and display them, 
+             if not archived goals display the form to create a new goal -->
+            <% if (goal && goal.status) { %> 
+                <!-- Display current active goal -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
 
-                  <!-- Display current goal -->
-                <div class="current-goal">
-                    <h2>Your Swimming Goal</h2>
-                    <p>Your training cycle</p>
-                    <p><%= goal.startDate.toDateString() %> - <%= goal.endDate.toDateString() %></p>
-                    <hr>
+                        <!-- Goal heading -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Current Goal</h2>
+                            <span class="badge bg-success">Active</span>
+                        </div>
 
-                    <!-- Display goal details -->
-                    <div class="row gap-3">
+                        <!-- Goal name and description -->
+                        <p><%= goal.name %></p>
+                        <p class="text-muted"><%= goal.description %></p>
 
-                        <!-- Target Distance -->
-                        <div class="col-6">
-                            <div class="wrap-distance">
-                                <!-- TODO: Add swimming icon -->
-                                <p><%= goal.targetDistance %> m</p>
-                             
-                                <!-- TODO: Add progress bar -->
+                        <hr>
+
+                        <!-- Goal information -->
+                        <div class="row mb-3">
+
+                            <!-- Training period -->
+                            <div class="col-md-6 mb-3">
+                                <p class="text-muted mb-1">TRAINING PERIOD</p>
+                                <p>
+                                    <%= goal.startDate.toDateString() %> -
+                                    <%= goal.endDate.toDateString() %>
+                                </p>
+                            </div>
+
+                            <!-- Frequency -->
+                            <div class="col-md-6 mb-3">
+                                <p class="text-muted mb-1">FREQUENCY</p>
+                                <p><%= goal.targetFrequency %> times / week</p>
+                            </div>
+
+                            <!-- Target distance -->
+                            <div class="col-md-6 mb-3">
+                                <p class="text-muted mb-1">TARGET DISTANCE</p>
+                                <p><%= goal.targetDistance.toLocaleString() %> m</p>
+                            </div>
+
+                            <!-- Progress -->
+                            <div class="col-md-6 mb-3">
+                                <p class="text-muted mb-1">PROGRESS</p>
+                                <p class="text-success"><%= completionPercentage %>%</p>
+                            </div>
+
+                        </div>
+
+                        <!-- Distance completed and remaining -->
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><%= totalDistance.toLocaleString() %> m completed</span>
+                            <span><%= remainingDistance.toLocaleString() %> m remaining</span>
+                        </div>
+
+                        <!-- Progress bar -->
+                        <!-- Reference: Done with help of AI -->
+                        <div class="progress mb-4" style="height: 12px;">
+                            <div class="progress-bar bg-success"
+                                role="progressbar"
+                                style="width: <%= completionPercentage %>%;">
                             </div>
                         </div>
 
-                        <!-- Frequency -->
-                        <div class="col-6">
-                            <div class="wrap-frequency">
-                                <p><%= goal.targetFrequency %> times</p>
-                                
-                            </div>
+                        <hr>
+
+                        <!-- Goal actions -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <!-- Edit Goal -->
+                            <a href="/swimming-goal-form/<%= goal._id %>/edit"
+                                class="btn btn-secondary">
+                                Edit Goal
+                            </a>
+
+                            <!-- Archive Goal -->
+                            <form action="/swimming-goal/<%= goal._id %>/archive" method="POST" onsubmit="return confirm('Are you sure you want to archive this goal? This action cannot be undone.');">
+                                <button type="submit" class="btn btn-warning">
+                                    Archive Goal
+                                </button>
+                            </form>
+
                         </div>
 
                     </div>
                 </div>
+            <% } else { %>
+                <!-- Display empty goal card -->
+                <div class="card mb-4">
+                    <div class="card-body p-4 text-center">
 
-                <!-- Dropdown to edit goal -->
-                <details>
-                    <summary>Edit Goal</summary>
-                    <h2>Edit Your Swimming Goal</h2>
+                        <h2>No Active Swimming Goal</h2>
 
-                    <%- include('partials/goal-form', {
-                        formMode: 'edit',
-                        goal: goal
-                    }) %>
+                        <p class="text-muted">
+                            You haven't created a swimming goal yet.
+                            Start a new training cycle to track your progress.
+                        </p>
+
+                    </div>
+                </div>
+            <% } %>
+        
+
+            <!-- Display archived goals -->
+            <% if (archivedGoals.length > 0) { %>
+
+                <!-- Archived goals dropdown -->
+                <details class="mt-4 mb-4">
+
+                    <summary class="mb-3">
+                        <strong>Archived Goals (<%= archivedGoals.length %>)</strong>
+                    </summary>
+
+                    <!-- Clear all archived goals -->
+                    <div class="text-center mb-4">
+                        <form action="/swimming-goal/clear-archived" method="POST"
+                            onsubmit="return confirm('Are you sure you want to clear all archived goals? This action cannot be undone.');">
+
+                            <button type="submit" class="btn btn-danger">
+                                Clear All Archived
+                            </button>
+
+                        </form>
+                    </div>
+
+                    <!-- Display each archived goal -->
+                    <% archivedGoals.forEach(archivedGoal => { %>
+
+                        <div class="card mb-3 bg-light">
+
+                            <div class="card-body p-4">
+
+                                <!-- Goal name and status -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="mb-0"><%= archivedGoal.name %></h4>
+                                    <span class="badge bg-secondary">Archived</span>
+                                </div>
+
+                                <!-- Goal description -->
+                                <p class="text-muted"><%= archivedGoal.description %></p>
+
+                                <hr>
+
+                                <!-- Goal information -->
+                                <div class="row">
+
+                                    <!-- Training period -->
+                                    <div class="col-md-6 mb-3">
+                                        <p class="text-muted mb-1">TRAINING PERIOD</p>
+                                        <p class="mb-0">
+                                            <%= archivedGoal.startDate.toDateString() %> -
+                                            <%= archivedGoal.endDate.toDateString() %>
+                                        </p>
+                                    </div>
+
+                                    <!-- Frequency -->
+                                    <div class="col-md-6 mb-3">
+                                        <p class="text-muted mb-1">FREQUENCY</p>
+                                        <p class="mb-0">
+                                            <%= archivedGoal.targetFrequency %> times / week
+                                        </p>
+                                    </div>
+
+                                    <!-- Target distance -->
+                                    <div class="col-md-6 mb-3">
+                                        <p class="text-muted mb-1">TARGET DISTANCE</p>
+                                        <p class="mb-0">
+                                            <%= archivedGoal.targetDistance.toLocaleString() %> m
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    <% }) %>
 
                 </details>
-
-            <% } else { %>
-
-                <!-- Display create goal form -->
-                <h2>Create Your Swimming Goal</h2>
-
-                <%- include('partials/goal-form', {
-                    formMode: 'create',
-                    goal: null
-                }) %>
 
             <% } %>
         </div>
